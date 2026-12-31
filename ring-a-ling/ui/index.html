@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ring-a-ling Settings</title>
+  <style>
+    :root {
+      --canvas: #e5e7eb;
+      --paper: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e2e5e9;
+      --blue: #0070c9;
+      --serif: Georgia, "Times New Roman", "Songti SC", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: var(--sans);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .card {
+      max-width: 500px;
+      margin: 0 auto 14px;
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.04);
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+    .hdr-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      letter-spacing: 0.03em;
+      color: #374151;
+    }
+    .sec-title {
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      color: #374151;
+      margin: 16px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .divider {
+      border-top: 1px solid #eef0f2;
+      margin: 14px 0;
+    }
+    .inst-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+    .inst-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: #9ca3af;
+    }
+    .dot.green { background: #16a34a; }
+    .dot.amber { background: #d97706; }
+    .dot.red { background: #dc2626; }
+    .f-row {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .f-row label {
+      text-align: right;
+      font-size: 12px;
+      color: #4b5563;
+    }
+    input, select {
+      width: 100%;
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 1.5px;
+      font-size: 12px;
+      font-family: var(--sans);
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    .serif-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--serif);
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+    .serif-btn.blue { color: var(--blue); }
+    .serif-btn.danger { color: #dc2626; }
+    .serif-btn:hover { opacity: 0.78; }
+    .actions-right {
+      display: flex;
+      justify-content: flex-end;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chk-label input { width: auto; height: auto; margin: 0; }
+    .err { color: #4b5563; font-size: 11.5px; margin-top: 6px; min-height: 16px; }
+    .ok { color: var(--blue); font-size: 11.5px; margin-top: 6px; min-height: 16px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="unlockCard" class="card hidden">
+    <div class="hdr">
+      <span class="hdr-title">RING-A-LING</span>
+      <span class="muted">LOCKED</span>
+    </div>
+    <p class="muted" style="margin:0 0 12px;">本机已启用软件锁，请验证密码后开放后台服务与 CLI 接入。</p>
+    <form id="unlockForm">
+      <div class="f-row">
+        <label>password:</label>
+        <input id="unlockPwd" type="password" required autofocus />
+      </div>
+      <div class="actions-right">
+        <button type="submit" class="serif-btn blue">UNLOCK</button>
+      </div>
+      <div id="unlockErr" class="err"></div>
+    </form>
+  </div>
+
+  <div id="settingsCard" class="card hidden">
+    <div class="hdr">
+      <span class="hdr-title">RING-A-LING</span>
+      <span class="muted" id="statusLine"></span>
+    </div>
+
+    <div class="sec-title">
+      <span>ACTIVE INSTANCES</span>
+      <label class="chk-label">
+        <input id="autoReconnectChk" type="checkbox" />
+        auto-reconnect
+      </label>
+    </div>
+    <div id="instList" class="inst-list">
+      <span class="muted">暂无活动实例</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div id="enableLockSection" class="hidden">
+      <div class="sec-title"><span>SOFTWARE LOCK</span></div>
+      <div class="f-row">
+        <label>password:</label>
+        <input id="newLockPwd" type="password" placeholder="至少 4 位" />
+      </div>
+      <div class="f-row">
+        <label>repeat:</label>
+        <input id="newLockPwd2" type="password" placeholder="再次输入确认" />
+      </div>
+      <div class="actions-right">
+        <button id="enableLockBtn" class="serif-btn blue">ENABLE LOCK</button>
+      </div>
+    </div>
+
+    <div id="manageLockSection" class="hidden">
+      <div class="sec-title"><span>SOFTWARE LOCK</span></div>
+      <div class="f-row">
+        <label>old password:</label>
+        <input id="oldLockPwd" type="password" />
+      </div>
+      <div class="f-row">
+        <label>new password:</label>
+        <input id="changeLockPwd" type="password" placeholder="若只关闭则留空" />
+      </div>
+      <div class="actions-right">
+        <button id="disableLockBtn" class="serif-btn danger">DISABLE</button>
+        <button id="changeLockBtn" class="serif-btn blue">CHANGE</button>
+      </div>
+    </div>
+
+    <div id="settingsMsg" class="ok"></div>
+    <div id="settingsErr" class="err"></div>
+  </div>
+
+  <script>
+    const base = window.location.origin.startsWith("http://127.0.0.1:")
+      ? window.location.origin
+      : "http://127.0.0.1:47820";
+
+    async function api(path, opts = {}) {
+      const res = await fetch(base + path, {
+        headers: { "Content-Type": "application/json" },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({ ok: false, error: "请求失败" }));
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function refreshInstances() {
+      try {
+        const res = await api("/cli/status");
+        const list = res.instances || [];
+        const el = document.getElementById("instList");
+        if (!list.length) {
+          el.innerHTML = `<span class="muted">暂无活动实例</span>`;
+          return;
+        }
+        el.innerHTML = list.map(it => {
+          const led = it.out_led === "green" && it.in_led === "green" ? "green"
+            : (it.out_led === "red" || it.in_led === "red" ? "red" : "amber");
+          return `
+            <div class="inst-row">
+              <span><span class="dot ${led}"></span><strong>${it.character}</strong> · ${it.business_slug}</span>
+              <span class="muted">${it.status_text || it.client_type}</span>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {}
+    }
+
+    async function refresh() {
+      const st = await api("/internal/lock/status");
+      const locked = st.lock_enabled && !st.unlocked;
+      document.getElementById("unlockCard").classList.toggle("hidden", !locked);
+      document.getElementById("settingsCard").classList.toggle("hidden", locked);
+      document.getElementById("statusLine").textContent =
+        `${st.unlocked ? "running" : "locked"} · ${st.instance_count} active`;
+      document.getElementById("autoReconnectChk").checked = st.auto_reconnect !== false;
+      document.getElementById("enableLockSection").classList.toggle("hidden", st.lock_enabled);
+      document.getElementById("manageLockSection").classList.toggle("hidden", !st.lock_enabled);
+      if (!locked) {
+        await refreshInstances();
+      }
+    }
+
+    document.getElementById("autoReconnectChk").addEventListener("change", async e => {
+      document.getElementById("settingsMsg").textContent = "";
+      document.getElementById("settingsErr").textContent = "";
+      try {
+        await api("/internal/auto-reconnect", {
+          method: "POST",
+          body: JSON.stringify({ enabled: e.target.checked }),
+        });
+        document.getElementById("settingsMsg").textContent = e.target.checked ? "已开启启动自动重连" : "已关闭启动自动重连";
+      } catch (err) {
+        document.getElementById("settingsErr").textContent = err.message;
+      }
+    });
+
+    document.getElementById("unlockForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      document.getElementById("unlockErr").textContent = "";
+      try {
+        await api("/internal/lock/unlock", {
+          method: "POST",
+          body: JSON.stringify({ password: document.getElementById("unlockPwd").value }),
+        });
+        document.getElementById("unlockPwd").value = "";
+        await refresh();
+      } catch (err) {
+        document.getElementById("unlockErr").textContent = err.message;
+      }
+    });
+
+    document.getElementById("enableLockBtn").addEventListener("click", async () => {
+      document.getElementById("settingsMsg").textContent = "";
+      document.getElementById("settingsErr").textContent = "";
+      const p1 = document.getElementById("newLockPwd").value;
+      const p2 = document.getElementById("newLockPwd2").value;
+      if (p1.length < 4 || p1 !== p2) {
+        document.getElementById("settingsErr").textContent = "密码至少 4 位且两次需一致";
+        return;
+      }
+      try {
+        await api("/internal/lock/configure", {
+          method: "POST",
+          body: JSON.stringify({ action: "enable", new_password: p1 }),
+        });
+        document.getElementById("newLockPwd").value = "";
+        document.getElementById("newLockPwd2").value = "";
+        document.getElementById("settingsMsg").textContent = "已启用软件锁";
+        await refresh();
+      } catch (err) {
+        document.getElementById("settingsErr").textContent = err.message;
+      }
+    });
+
+    document.getElementById("changeLockBtn").addEventListener("click", async () => {
+      document.getElementById("settingsMsg").textContent = "";
+      document.getElementById("settingsErr").textContent = "";
+      try {
+        await api("/internal/lock/configure", {
+          method: "POST",
+          body: JSON.stringify({
+            action: "change",
+            old_password: document.getElementById("oldLockPwd").value,
+            new_password: document.getElementById("changeLockPwd").value,
+          }),
+        });
+        document.getElementById("oldLockPwd").value = "";
+        document.getElementById("changeLockPwd").value = "";
+        document.getElementById("settingsMsg").textContent = "软件锁密码已修改";
+        await refresh();
+      } catch (err) {
+        document.getElementById("settingsErr").textContent = err.message;
+      }
+    });
+
+    document.getElementById("disableLockBtn").addEventListener("click", async () => {
+      document.getElementById("settingsMsg").textContent = "";
+      document.getElementById("settingsErr").textContent = "";
+      try {
+        await api("/internal/lock/configure", {
+          method: "POST",
+          body: JSON.stringify({
+            action: "disable",
+            old_password: document.getElementById("oldLockPwd").value,
+          }),
+        });
+        document.getElementById("oldLockPwd").value = "";
+        document.getElementById("changeLockPwd").value = "";
+        document.getElementById("settingsMsg").textContent = "已关闭软件锁";
+        await refresh();
+      } catch (err) {
+        document.getElementById("settingsErr").textContent = err.message;
+      }
+    });
+
+    refresh();
+    setInterval(() => {
+      if (!document.getElementById("settingsCard").classList.contains("hidden")) {
+        refreshInstances();
+      }
+    }, 2500);
+  </script>
+</body>
+</html>

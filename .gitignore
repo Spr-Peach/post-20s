@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+post-20s/data/
+doodle/uploads/
+ring-a-ling/target/
+.stakpak/
+dist/
+memo.txt
+Drafts and legacy implementations/
+UI_design/
+POST-20S-RAL.xlsx

@@ -1,0 +1,30 @@
+[package]
+name = "ring-a-ling"
+version = "0.1.0"
+description = "Ring-a-ling (RAL) — Background tray & CLI signal hub for post-20s"
+edition = "2021"
+
+[lib]
+name = "ring_a_ling_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+default = ["desktop"]
+desktop = ["dep:tauri", "dep:tauri-build"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [], optional = true }
+
+[dependencies]
+axum = "0.7"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+argon2 = "0.5"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "process", "io-util", "signal"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tauri = { version = "2", features = ["tray-icon"], optional = true }
+
+[package.metadata.bundle]
+identifier = "org.post20s.ringaling"
