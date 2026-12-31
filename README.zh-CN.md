@@ -12,8 +12,8 @@
 
 ## 1. 下载（已编译的 Ring-a-ling 安装包）
 
-- **Ring-a-ling macOS 版（`.dmg`）**：[GitHub Releases（最新版）](https://github.com/Spr-Peach/post-20s/releases/latest)
-- **Ring-a-ling Windows 11 版（`.exe` / `.msi`）**：[GitHub Releases（最新版）](https://github.com/Spr-Peach/post-20s/releases/latest)
+- **Ring-a-ling macOS 版（`.dmg`）**：[下载 `Ring-a-ling_macOS.dmg`](https://github.com/Spr-Peach/post-20s/releases/latest/download/Ring-a-ling_macOS.dmg)
+- **Ring-a-ling Windows 11 版（`.zip`）**：[下载 `Ring-a-ling_Windows_x64.zip`](https://github.com/Spr-Peach/post-20s/releases/latest/download/Ring-a-ling_Windows_x64.zip)
 - **完整技术手册与排障指南（PDF）**：[`docs/POST-20S_Guide.pdf`](docs/POST-20S_Guide.pdf)
 
 <details>
