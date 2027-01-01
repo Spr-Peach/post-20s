@@ -1999,7 +1999,7 @@ async fn run_strata_wake_turn(
 }
 
 #[cfg(windows)]
-fn windows_system_proxy_url() -> Option<String> {
+pub(crate) fn windows_system_proxy_url() -> Option<String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings";

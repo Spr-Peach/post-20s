@@ -261,14 +261,64 @@ pub struct AppState {
     pub inner: RwLock<InnerState>,
 }
 
+fn resolve_remote_proxy_url() -> Option<reqwest::Url> {
+    for key in [
+        "HTTPS_PROXY",
+        "https_proxy",
+        "HTTP_PROXY",
+        "http_proxy",
+        "ALL_PROXY",
+        "all_proxy",
+    ] {
+        if let Ok(val) = std::env::var(key) {
+            let trimmed = val.trim();
+            if !trimmed.is_empty() {
+                if let Ok(u) = reqwest::Url::parse(trimmed) {
+                    return Some(u);
+                }
+            }
+        }
+    }
+    #[cfg(windows)]
+    if let Some(sys) = crate::adapters::windows_system_proxy_url() {
+        if let Ok(u) = reqwest::Url::parse(sys.trim()) {
+            return Some(u);
+        }
+    }
+    None
+}
+
+fn build_remote_http_client() -> reqwest::Client {
+    let builder = reqwest::Client::builder();
+    if let Some(proxy_url) = resolve_remote_proxy_url() {
+        let proxy = reqwest::Proxy::custom(move |url| {
+            let is_loopback = matches!(
+                url.host_str(),
+                Some("127.0.0.1") | Some("localhost") | Some("::1") | Some("[::1]")
+            );
+            if is_loopback {
+                None
+            } else {
+                Some(proxy_url.clone())
+            }
+        });
+        builder
+            .proxy(proxy)
+            .build()
+            .unwrap_or_else(|_| reqwest::Client::new())
+    } else {
+        builder
+            .no_proxy()
+            .build()
+            .unwrap_or_else(|_| reqwest::Client::new())
+    }
+}
+
 impl AppState {
     pub fn new(ral_port: u16) -> Arc<Self> {
         let persisted = Self::load_and_scrub_persisted();
         let unlocked = true;
-        let http = reqwest::Client::builder()
-            .no_proxy()
-            .build()
-            .unwrap_or_else(|_| reqwest::Client::new());
+        let http = build_remote_http_client();
         Arc::new(Self {
             ral_port,
             http,

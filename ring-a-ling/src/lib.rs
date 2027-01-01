@@ -1043,16 +1043,19 @@ fn resolve_skill_path() -> String {
             return trimmed.to_string();
         }
     }
+    let join_parts = |base: &std::path::Path, parts: &[&str]| -> std::path::PathBuf {
+        parts.iter().fold(base.to_path_buf(), |acc, p| acc.join(p))
+    };
     let home = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
         .unwrap_or_default();
     if !home.is_empty() {
         for rel in [
-            ".agents/skills/post-20s/SKILL.md",
-            ".gemini/antigravity/skills/post-20s/SKILL.md",
-            ".claude/skills/post-20s/SKILL.md",
+            [".agents", "skills", "post-20s", "SKILL.md"].as_slice(),
+            [".gemini", "antigravity", "skills", "post-20s", "SKILL.md"].as_slice(),
+            [".claude", "skills", "post-20s", "SKILL.md"].as_slice(),
         ] {
-            let p = std::path::Path::new(&home).join(rel);
+            let p = join_parts(std::path::Path::new(&home), rel);
             if p.exists() {
                 return p.to_string_lossy().into_owned();
             }
@@ -1067,10 +1070,10 @@ fn resolve_skill_path() -> String {
     {
         for anc in start.ancestors() {
             for rel in [
-                ".agents/skills/post-20s/SKILL.md",
-                "Resources/.agents/skills/post-20s/SKILL.md",
+                [".agents", "skills", "post-20s", "SKILL.md"].as_slice(),
+                ["Resources", ".agents", "skills", "post-20s", "SKILL.md"].as_slice(),
             ] {
-                let cand = anc.join(rel);
+                let cand = join_parts(anc, rel);
                 if cand.exists() {
                     return cand.to_string_lossy().into_owned();
                 }
@@ -1078,12 +1081,19 @@ fn resolve_skill_path() -> String {
         }
     }
     if !home.is_empty() {
-        return std::path::Path::new(&home)
-            .join(".agents/skills/post-20s/SKILL.md")
-            .to_string_lossy()
-            .into_owned();
+        return join_parts(
+            std::path::Path::new(&home),
+            &[".agents", "skills", "post-20s", "SKILL.md"],
+        )
+        .to_string_lossy()
+        .into_owned();
     }
-    ".agents/skills/post-20s/SKILL.md".to_string()
+    join_parts(
+        std::path::Path::new(".agents"),
+        &["skills", "post-20s", "SKILL.md"],
+    )
+    .to_string_lossy()
+    .into_owned()
 }
 
 #[cfg(feature = "desktop")]
