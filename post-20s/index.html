@@ -3029,11 +3029,12 @@
         sudoCursor = Math.min(sudoVisibleRows.length - 1, sudoCursor + 1);
       }
 
+      const inEditor = !sudoConfirm && (sudoEditingOverview || sudoEditingCharter);
       const body = document.getElementById("sudoBody");
       let html = `<div style="color:#6b7280;margin-bottom:8px;">[post-20s ${esc(currentBiz.slug)} % tools</div>`;
 
       sudoVisibleRows.forEach((r, idx) => {
-        const sel = idx === sudoCursor;
+        const sel = !inEditor && idx === sudoCursor;
         if (r.type === "section") {
           const arrow = r.expandable ? (sudoExpanded === r.key ? "- " : "+ ") : "  ";
           html += `<div class="tui-row ${sel ? "selected" : ""}" onclick="sudoClickRow(${idx})">${arrow}${esc(r.label)}</div>`;
@@ -3212,10 +3213,7 @@
     }
 
     window.sudoClickRow = async idx => {
-      if (sudoDraft) {
-        requestSudoLeaveEditor(() => activateSudoRow(idx));
-        return;
-      }
+      if (sudoDraft) return;
       await activateSudoRow(idx);
     };
 
