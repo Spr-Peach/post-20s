@@ -1275,17 +1275,23 @@ pub fn run_tauri(port: u16) {
                         }
                     }
                     "quit" => {
-                        let a = app_for_quit.clone();
-                        rt_for_menu.block_on(async move {
-                            let _ = tokio::time::timeout(
-                                Duration::from_secs(2),
-                                stop_all_instances_for_quit(&a),
-                            )
-                            .await;
-                        });
                         let _ = app_handle.remove_tray_by_id("main");
-                        app_handle.exit(0);
-                        std::process::exit(0);
+                        let a = app_for_quit.clone();
+                        let rt = rt_for_menu.clone();
+                        std::thread::spawn(move || {
+                            std::thread::sleep(Duration::from_millis(1200));
+                            std::process::exit(0);
+                        });
+                        std::thread::spawn(move || {
+                            rt.block_on(async move {
+                                let _ = tokio::time::timeout(
+                                    Duration::from_millis(800),
+                                    stop_all_instances_for_quit(&a),
+                                )
+                                .await;
+                            });
+                            std::process::exit(0);
+                        });
                     }
                     _ => {}
                 })
