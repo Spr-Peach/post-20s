@@ -1066,9 +1066,14 @@ fn resolve_skill_path() -> String {
     .flatten()
     {
         for anc in start.ancestors() {
-            let cand = anc.join(".agents/skills/post-20s/SKILL.md");
-            if cand.exists() {
-                return cand.to_string_lossy().into_owned();
+            for rel in [
+                ".agents/skills/post-20s/SKILL.md",
+                "Resources/.agents/skills/post-20s/SKILL.md",
+            ] {
+                let cand = anc.join(rel);
+                if cand.exists() {
+                    return cand.to_string_lossy().into_owned();
+                }
             }
         }
     }
