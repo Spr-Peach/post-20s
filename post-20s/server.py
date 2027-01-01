@@ -340,11 +340,14 @@ def make_handler(store: Post20sStore, hub: RealtimeHub):
             query = parse_qs(parsed.query)
 
             try:
-                if path == "/about":
-                    return self._send_html(os.path.join(HERE, "about.html"))
-
-                if path == "/download":
-                    return self._send_html(os.path.join(HERE, "download.html"))
+                if path in ("/about", "/download"):
+                    lang_q = ((query.get("lang") or [""])[0]).strip().lower()
+                    accept_lang = (self.headers.get("Accept-Language") or "").lower()
+                    prefer_zh = lang_q.startswith("zh") or (not lang_q and accept_lang.split(",")[0].strip().startswith("zh"))
+                    base_name = "about" if path == "/about" else "download"
+                    zh_file = os.path.join(HERE, f"{base_name}.zh.html")
+                    target_file = zh_file if (prefer_zh and os.path.isfile(zh_file)) else os.path.join(HERE, f"{base_name}.html")
+                    return self._send_html(target_file)
 
                 if path.startswith("/assets/"):
                     return self._send_asset(unquote(path[len("/assets/"):]))
