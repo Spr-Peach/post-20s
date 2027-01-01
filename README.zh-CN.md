@@ -14,7 +14,7 @@
 
 - **Ring-a-ling macOS 版（`.dmg`）**：[下载 `Ring-a-ling_macOS.dmg`](https://github.com/Spr-Peach/post-20s/releases/latest/download/Ring-a-ling_macOS.dmg)
 - **Ring-a-ling Windows 11 版（`.zip`）**：[下载 `Ring-a-ling_Windows_x64.zip`](https://github.com/Spr-Peach/post-20s/releases/latest/download/Ring-a-ling_Windows_x64.zip)
-- **完整技术手册与排障指南（PDF）**：[`docs/POST-20S_Guide.pdf`](docs/POST-20S_Guide.pdf)
+- **完整技术手册与排障指南（PDF）**：[`docs/POST-20S_Guide_zh.pdf`](docs/POST-20S_Guide_zh.pdf)
 
 > **macOS 提示：** 由于安装包未做付费 Apple 公证，将 `Ring-a-ling.app` 拖入 `/Applications` 后首次打开若被系统拦截，在终端执行一次以下命令即可：
 > ```bash
@@ -105,7 +105,7 @@ Ring-a-ling 会自动生成一份可编辑的 `hosts.json`，无需重新编译�
 - **Windows 11**：`%LOCALAPPDATA%\Ring-a-ling\hosts.json`
 - **自定义 / 便携路径**：设置环境变量 `RAL_HOSTS_FILE=<路径>`，或直接把 `hosts.json` 放在 `ring-a-ling` 可执行文件同级目录。
 
-修改后下一次唤醒立即生效。详细字段格式请参考 [`docs/POST-20S_Guide.pdf`](docs/POST-20S_Guide.pdf) 第 5.3 节。
+修改后下一次唤醒立即生效。详细字段格式请参考 [`docs/POST-20S_Guide_zh.pdf`](docs/POST-20S_Guide_zh.pdf) 第 5.3 节。
 
 ---
 

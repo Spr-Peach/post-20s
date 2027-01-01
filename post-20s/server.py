@@ -344,9 +344,18 @@ def make_handler(store: Post20sStore, hub: RealtimeHub):
                     lang_q = ((query.get("lang") or [""])[0]).strip().lower()
                     accept_lang = (self.headers.get("Accept-Language") or "").lower()
                     prefer_zh = lang_q.startswith("zh") or (not lang_q and accept_lang.split(",")[0].strip().startswith("zh"))
-                    base_name = "about" if path == "/about" else "download"
+                    suffix = "zh" if prefer_zh else "en"
+                    self.send_response(302)
+                    self.send_header("Location", f"{path}/{suffix}")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+
+                if path in ("/about/zh", "/about/en", "/download/zh", "/download/en"):
+                    _, base_name, lang = path.split("/")
                     zh_file = os.path.join(HERE, f"{base_name}.zh.html")
-                    target_file = zh_file if (prefer_zh and os.path.isfile(zh_file)) else os.path.join(HERE, f"{base_name}.html")
+                    target_file = zh_file if (lang == "zh" and os.path.isfile(zh_file)) else os.path.join(HERE, f"{base_name}.html")
                     return self._send_html(target_file)
 
                 if path.startswith("/assets/"):
